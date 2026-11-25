@@ -2,7 +2,8 @@
 
 An AI agent for **Barsis**, the Syrian two-player variant of Pachisi
 (COMP 3106 project). Rules follow the Jawaker rules page:
-<https://blog.jawaker.com/en/barsis-rules/>.
+<https://blog.jawaker.com/en/barsis-rules/>, with the changes and throw
+probabilities listed in [RULES.md](RULES.md).
 
 
 ## Board model

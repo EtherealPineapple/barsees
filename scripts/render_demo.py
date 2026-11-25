@@ -37,22 +37,25 @@ def scenario_start():
 
 
 def scenario_orientation():
-    # One pawn at the tip of each arm and one next to the kitchen, to check
-    # that arms, lanes and steps land where board.py says they should.
+    # Silver pawns on the four arm tips, to check that arms, lanes and steps
+    # land where board.py says they should. Gold pawns sit in Gold's own
+    # middle lane (East arm, lane 1): each player can only use the middle lane
+    # of their home arm (Silver = West, Gold = East), apart from its tip cell,
+    # which is part of the shared loop.
     pawns = all_in_base()
     pawns[(SILVER, 0)] = Cell(Arm.NORTH, 0, TIP)  # "/" tip cell
     pawns[(SILVER, 1)] = Cell(Arm.EAST, 2, TIP)
     pawns[(SILVER, 2)] = Cell(Arm.SOUTH, 0, TIP)  # "/" tip cell
-    pawns[(SILVER, 3)] = Cell(Arm.WEST, 1, TIP)
-    pawns[(GOLD, 0)] = Cell(Arm.NORTH, 1, 0)
-    pawns[(GOLD, 1)] = Cell(Arm.EAST, 1, 0)
-    pawns[(GOLD, 2)] = Cell(Arm.SOUTH, 1, 0)
-    pawns[(GOLD, 3)] = Cell(Arm.WEST, 1, 0)
+    pawns[(SILVER, 3)] = Cell(Arm.WEST, 1, TIP)  # tip of Silver's own middle lane
+    pawns[(GOLD, 0)] = Cell(Arm.EAST, 1, 0)  # just entered with a Khal
+    pawns[(GOLD, 1)] = Cell(Arm.EAST, 1, 4)  # in Gold's middle lane: safe
+    pawns[(GOLD, 2)] = Cell(Arm.EAST, 1, TIP)  # tip of Gold's middle lane
     msgs = [
         "Orientation check: Silver pawns on the four arm tips (N0.7, E2.7, S0.7, W1.7).",
-        "Gold pawns on the middle lane next to the kitchen (step 0) of each arm.",
+        "Gold pawns in Gold's home middle lane (E1): G1 just entered at E1.0, "
+        "G2 at E1.4 is safe, G3 at E1.7 is on the tip and can be captured.",
     ]
-    return "2. Orientation: tips and kitchen edge", pawns, [], msgs
+    return "2. Orientation: tips and Gold's home lane", pawns, [], msgs
 
 
 def scenario_midgame():
@@ -74,8 +77,8 @@ def scenario_midgame():
 
 def scenario_stacks_and_highlight():
     pawns = all_in_base()
-    pawns[(SILVER, 0)] = Cell(Arm.EAST, 1, 4)
-    pawns[(SILVER, 1)] = Cell(Arm.EAST, 1, 4)  # two Silver pawns share a cell
+    pawns[(SILVER, 0)] = Cell(Arm.EAST, 2, 4)
+    pawns[(SILVER, 1)] = Cell(Arm.EAST, 2, 4)  # two Silver pawns share a cell
     pawns[(SILVER, 2)] = Cell(Arm.SOUTH, 2, 5)
     pawns[(GOLD, 0)] = Cell(Arm.SOUTH, 2, 5)  # Silver and Gold on a safe square
     pawns[(GOLD, 1)] = Cell(Arm.NORTH, 0, 6)
@@ -90,7 +93,7 @@ def scenario_stacks_and_highlight():
 
 def scenario_end():
     pawns = {(SILVER, i): Zone.KITCHEN for i in range(4)}
-    pawns.update({(GOLD, 0): Zone.KITCHEN, (GOLD, 1): Cell(Arm.SOUTH, 1, 2),
+    pawns.update({(GOLD, 0): Zone.KITCHEN, (GOLD, 1): Cell(Arm.SOUTH, 0, 2),
                   (GOLD, 2): Cell(Arm.EAST, 2, 6), (GOLD, 3): Zone.BASE})
     msgs = [
         "S4 enters the kitchen with an exact throw.",
