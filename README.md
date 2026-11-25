@@ -1,1 +1,28 @@
 # barsees
+
+An AI agent for **Barsis**, the Syrian two-player variant of Pachisi
+(COMP 3106 project). Rules follow the Jawaker rules page:
+<https://blog.jawaker.com/en/barsis-rules/>.
+
+
+## Board model
+
+The board is a cross of four arms around the kitchen. Each arm is 3 lanes wide
+and 8 cells long (96 track cells). The Jawaker diagram is drawn as an X; the
+renderer rotates it 45 degrees so the arms point N / E / S / W.
+
+A cell is `Cell(arm, lane, step)`. `step` 0 touches the kitchen and 7 is the
+tip. `lane` 0..2 runs left to right as seen from the kitchen looking out.
+The 8 safe squares (X) are at step 5 in lanes 0 and 2 of every arm. The two
+"/"-marked tip cells are `N0.7` and `S0.7`.
+
+## Running
+
+```bash
+python scripts/render_demo.py           # all scenarios
+python scripts/render_demo.py 4         # one scenario
+python scripts/render_demo.py --pause   # press Enter between scenarios
+python -m unittest discover -s tests    # tests
+```
+
+Requires Python 3.10+ and no third-party packages.
