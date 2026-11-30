@@ -20,6 +20,11 @@ The 8 safe squares (X) are at step 5 in lanes 0 and 2 of every arm. The two
 ## Running
 
 ```bash
+python scripts/play.py --games 500                  # fast games, random vs random
+python scripts/play.py --watch                      # watch one game move by move
+python scripts/play.py --watch --step --seed 42     # press Enter per move; replayable
+python scripts/play.py --silver random --gold random --watch --explain --delay 0.3
+python scripts/play.py --silver expectiminimax:2 --gold heuristic --games 50
 python scripts/render_demo.py           # all scenarios
 python scripts/render_demo.py 4         # one scenario
 python scripts/render_demo.py --pause   # press Enter between scenarios

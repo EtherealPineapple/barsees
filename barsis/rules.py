@@ -11,8 +11,9 @@ Two ways to get the legal moves of a turn (tokens come from throws.py):
 
 from dataclasses import dataclass
 
-from .board import SAFE_CELLS
-from .path import BASE, BENJ_ENTRY, DEST_ENTRY, KHAL_ENTRY, KITCHEN, cell_of
+from .path import (
+    BASE, BENJ_ENTRY, DEST_ENTRY, KHAL_ENTRY, KITCHEN, SAFE_AT, SAME_CELL, cell_of,
+)
 from .state import GameState, other
 from .throws import BENJ, DEST, KHAL, token_name
 
@@ -27,17 +28,18 @@ def _land(state: GameState, player: int, from_index: int, target: int) -> GameSt
     if target == KITCHEN:
         return new
 
-    cell = cell_of(player, target)
+    same = SAME_CELL[player][target]  # opponent indices on this cell
+    if not same:
+        return new  # a private cell: the opponent never comes here
     opp = other(player)
     theirs = state.pieces[opp]
-    hit = [i for i in theirs if 0 <= i < KITCHEN and cell_of(opp, i) == cell]
-    if not hit:
-        return new
-    if cell in SAFE_CELLS:
+    kept = [i for i in theirs if i not in same]
+    if len(kept) == len(theirs):
+        return new  # no opponent piece here
+    if SAFE_AT[player][target]:
         return None  # cannot land on an X square the opponent holds
     # capture: every opponent piece on this cell goes back to base
-    kept = [i for i in theirs if i not in hit]
-    return new.with_pieces(opp, kept + [BASE] * len(hit))
+    return new.with_pieces(opp, kept + [BASE] * (len(theirs) - len(kept)))
 
 
 def step(state: GameState, player: int, from_index: int, n: int) -> GameState | None:
@@ -84,12 +86,22 @@ class Action:
         # Human-readable description, for messages and --explain.
         parts = []
         if self.steps:
-            a = cell_of(self.player, self.from_index)
-            b = cell_of(self.player, self.from_index + self.steps)
+            a = where(self.player, self.from_index)
+            b = where(self.player, self.from_index + self.steps)
             parts.append(f"{a} -> {b} ({self.steps})")
         if self.entry != BASE:
-            parts.append(f"new piece on {cell_of(self.player, self.entry)}")
-        return f"{token_name(self.token)}: " + ", ".join(parts)
+            parts.append(f"new piece on {where(self.player, self.entry)}")
+        name = token_name(self.token) if self.token in (DEST, BENJ) else f"{self.token} steps"
+        return f"{name}: " + ", ".join(parts)
+
+
+def where(player: int, index: int) -> str:
+    # A path index as text: a cell name like "W1.2", or "base" / "kitchen".
+    if index == BASE:
+        return "base"
+    if index == KITCHEN:
+        return "kitchen"
+    return str(cell_of(player, index))
 
 
 def actions(state: GameState, tokens) -> list[Action]:
@@ -175,3 +187,24 @@ def end_states(state: GameState, tokens) -> set[GameState]:
 
     fewest = min(left_over.values())
     return {s.next_turn() for s, lost in left_over.items() if lost == fewest}
+
+
+def path_to(state: GameState, tokens, end_state: GameState) -> list[Action]:
+    # The single actions that turn `state` into `end_state` (one of
+    # end_states(state, tokens)). Used to show a chosen turn move by move.
+    # Returns [] when the turn is a pass.
+    goal = GameState(end_state.pieces, state.to_move)
+    start = (state, tuple(sorted(tokens)))
+    seen = {start}
+    stack: list[tuple[GameState, tuple[int, ...], list[Action]]] = [(*start, [])]
+    while stack:
+        s, toks, done = stack.pop()
+        acts = actions(s, toks)
+        if not acts and s == goal:
+            return done
+        for a in acts:
+            nxt = (a.result, a.rest)
+            if nxt not in seen:
+                seen.add(nxt)
+                stack.append((a.result, a.rest, done + [a]))
+    raise ValueError("end_state cannot be reached with these tokens")

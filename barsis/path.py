@@ -55,6 +55,26 @@ def _build_path(player: int) -> tuple[Cell, ...]:
 PATHS: tuple[tuple[Cell, ...], ...] = (_build_path(SILVER), _build_path(GOLD))
 
 
+def _same_cell(player: int) -> tuple[tuple[int, ...], ...]:
+    opp = 1 - player
+    where: dict[Cell, list[int]] = {}
+    for j, cell in enumerate(PATHS[opp]):
+        where.setdefault(cell, []).append(j)
+    return tuple(tuple(where.get(cell, ())) for cell in PATHS[player])
+
+
+# SAME_CELL[player][index]: the opponent's path indices on the same cell as
+# `player`'s index (empty on private cells). Usually one index; two for the
+# tip of the opponent's home middle lane, which they pass twice. Precomputed
+# so captures can be checked by comparing numbers instead of cells.
+SAME_CELL: tuple[tuple[tuple[int, ...], ...], ...] = (_same_cell(SILVER), _same_cell(GOLD))
+
+# SAFE_AT[player][index]: True if that index is an X square.
+SAFE_AT: tuple[tuple[bool, ...], ...] = tuple(
+    tuple(cell in SAFE_CELLS for cell in path) for path in PATHS
+)
+
+
 def cell_of(player: int, index: int) -> Location:
     # Where a piece of this player at this path index is on the board.
     if index == BASE:
