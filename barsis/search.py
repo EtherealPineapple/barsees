@@ -29,7 +29,7 @@ from .heuristics import evaluate
 from .rules import end_states, path_to
 from .throws import turn_outcomes
 
-CACHE_LIMIT = 300_000  # entries kept in each cache before it is cleared
+CACHE_LIMIT = 20_000  # end_states results kept before the cache is cleared (memory)
 
 
 class ExpectiminimaxAgent(Agent):
@@ -48,7 +48,8 @@ class ExpectiminimaxAgent(Agent):
     @property
     def name(self) -> str:
         kind = "expectiminimax" if self.opponent == "min" else "expectimax"
-        return f"{kind}:{self.depth}"
+        throws = f":{self.max_throws}" if self.max_throws != 2 else ""
+        return f"{kind}:{self.depth}{throws}"
 
     # ------------------------------------------------------------ decision
     def choose(self, state, tokens, options, rng):
@@ -120,5 +121,5 @@ class ExpectiminimaxAgent(Agent):
 class ExpectimaxAgent(ExpectiminimaxAgent):
     # Same search, but the opponent is modelled as a random player (chance
     # node) instead of an adversary (MIN node).
-    def __init__(self, depth: int = 2):
-        super().__init__(depth=depth, opponent="chance")
+    def __init__(self, depth: int = 2, max_throws: int = 2):
+        super().__init__(depth=depth, opponent="chance", max_throws=max_throws)

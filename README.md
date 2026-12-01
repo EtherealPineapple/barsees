@@ -25,6 +25,9 @@ python scripts/play.py --watch                      # watch one game move by mov
 python scripts/play.py --watch --step --seed 42     # press Enter per move; replayable
 python scripts/play.py --silver random --gold random --watch --explain --delay 0.3
 python scripts/play.py --silver expectiminimax:2 --gold heuristic --games 50
+python scripts/experiments.py --list    # experiment configurations
+python scripts/experiments.py           # run them all (1000 games each, parallel, resumable)
+python scripts/experiments.py --summary # win rates with 95% Wilson CIs -> results/summary.csv
 python scripts/render_demo.py           # all scenarios
 python scripts/render_demo.py 4         # one scenario
 python scripts/render_demo.py --pause   # press Enter between scenarios

@@ -120,14 +120,21 @@ def _agents() -> dict:
     }
 
 
-AGENT_HELP = ("random | heuristic | expectiminimax[:depth] | expectimax[:depth] "
-              "(depth = turns searched, default 2)")
+AGENT_HELP = ("random | heuristic | expectiminimax[:depth[:throws]] | "
+              "expectimax[:depth[:throws]] (depth = turns searched, default 2; "
+              "throws = most throws per chance node, default 2)")
 
 
 def make_agent(spec: str) -> Agent:
-    # Build an agent from a name like "random", "heuristic" or "expectiminimax:3".
+    # Build an agent from a name like "random", "heuristic",
+    # "expectiminimax:3" or "expectiminimax:3:1" (depth 3, 1 throw per
+    # chance node).
     name, _, arg = spec.partition(":")
     agents = _agents()
     if name not in agents:
         raise ValueError(f"unknown agent {name!r}; choose from: {AGENT_HELP}")
-    return agents[name](int(arg)) if arg else agents[name]()
+    try:
+        args = [int(a) for a in arg.split(":")] if arg else []
+        return agents[name](**dict(zip(("depth", "max_throws"), args)))
+    except (TypeError, ValueError):
+        raise ValueError(f"bad agent {spec!r}; choose from: {AGENT_HELP}") from None

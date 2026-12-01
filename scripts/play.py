@@ -7,7 +7,7 @@ Run from the repository root:
     python scripts/play.py --watch                           # watch one game
     python scripts/play.py --watch --delay 0.3               # faster
     python scripts/play.py --watch --step                    # press Enter for every move
-    python scripts/play.py --watch --explain --seed 42       # replay game 42, with search info
+    python scripts/play.py --watch --explain --seed 42       # replay the game with seed 42
 
     python scripts/play.py --silver expectiminimax:2 --gold heuristic --games 50
 
@@ -153,7 +153,9 @@ def main() -> None:
     parser.add_argument("--games", type=int, help="number of games (default 1 with --watch, else 100)")
     parser.add_argument("--first", choices=["silver", "gold", "alternate"], default="alternate",
                         help="who starts each game (default: alternate)")
-    parser.add_argument("--seed", type=int, help="random seed, to replay games exactly")
+    parser.add_argument("--seed", type=int,
+                        help="seed of the first game; game g uses seed+g, so --seed S --games 1 "
+                             "replays exactly the game that had seed S (also in experiments.py)")
     parser.add_argument("--watch", action="store_true", help="draw the board after every move")
     parser.add_argument("--delay", type=float, default=0.8, help="seconds between moves with --watch")
     parser.add_argument("--step", action="store_true", help="with --watch, wait for Enter after every move")
@@ -162,7 +164,6 @@ def main() -> None:
 
     games = args.games or (1 if args.watch else 100)
     seed = args.seed if args.seed is not None else random.randrange(10**6)
-    rng = random.Random(seed)
     try:
         agents = (make_agent(args.silver), make_agent(args.gold))
     except ValueError as e:
@@ -173,8 +174,10 @@ def main() -> None:
     turns = 0
     start = time.time()
     for g in range(games):
-        first = {"silver": 0, "gold": 1}.get(args.first, g % 2)
-        result = play_game(agents, rng, first=first, observer=observer)
+        # every game has its own seed, so any single game can be replayed
+        game_seed = seed + g
+        first = {"silver": 0, "gold": 1}.get(args.first, game_seed % 2)
+        result = play_game(agents, random.Random(game_seed), first=first, observer=observer)
         wins[result.winner] += 1
         turns += result.turns
         if args.watch and g < games - 1:
@@ -182,7 +185,7 @@ def main() -> None:
 
     elapsed = time.time() - start
     print()
-    print(f"seed {seed}: {games} game(s) in {elapsed:.1f}s, {turns / games:.1f} turns per game")
+    print(f"seeds {seed}..{seed + games - 1}: {games} game(s) in {elapsed:.1f}s, {turns / games:.1f} turns per game")
     for p in (0, 1):
         print(f"  {NAMES[p]:<6} ({agents[p].name}): {wins[p]} wins ({100 * wins[p] / games:.1f}%)")
 

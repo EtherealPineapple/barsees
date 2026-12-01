@@ -1,0 +1,13 @@
+config,agent_a,agent_b,games,a_wins,a_win_rate,ci95_low,ci95_high,a_win_rate_moving_first,mean_turns,a_ms_per_decision,seconds_per_game
+null_random_vs_random,random,random,1000,508,0.508,0.477,0.5389,0.526,104.0,0.0,0.236
+heuristic_vs_random,heuristic,random,1000,741,0.741,0.713,0.7672,0.744,98.9,0.07,0.222
+d0_vs_random,expectiminimax:1:1,random,1000,872,0.872,0.8499,0.8913,0.872,101.6,5.42,0.467
+d1_vs_random,expectiminimax:2:1,random,1000,864,0.864,0.8414,0.8839,0.872,101.2,15.85,0.8
+d2_vs_random,expectiminimax:3:1,random,1000,878,0.878,0.8563,0.8969,0.874,101.7,388.67,13.368
+d3_vs_random,expectiminimax:4:1,random,301,254,0.8439,0.7985,0.8805,0.8675,102.1,6178.58,206.462
+d0_vs_heuristic,expectiminimax:1:1,heuristic,1000,591,0.591,0.5602,0.6211,0.582,100.4,6.28,0.46
+d1_vs_heuristic,expectiminimax:2:1,heuristic,1000,597,0.597,0.5663,0.627,0.604,100.5,15.41,0.753
+d2_vs_heuristic,expectiminimax:3:1,heuristic,1000,631,0.631,0.6006,0.6604,0.616,100.8,355.63,12.176
+d3_vs_heuristic,expectiminimax:4:1,heuristic,94,55,0.5851,0.4841,0.6795,0.5417,98.5,1839.08,62.337
+expectimax_d1_vs_heuristic,expectimax:2:1,heuristic,1000,596,0.596,0.5653,0.626,0.592,100.8,15.62,0.771
+throws2_d1_vs_heuristic,expectiminimax:2:2,heuristic,1000,606,0.606,0.5754,0.6358,0.618,100.7,198.94,6.817
