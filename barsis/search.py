@@ -30,6 +30,7 @@ from .rules import end_states, path_to
 from .throws import turn_outcomes
 
 CACHE_LIMIT = 20_000  # end_states results kept before the cache is cleared (memory)
+TABLE_LIMIT = 1_000_000  # positions stored per decision; deeper searches stop adding (memory)
 
 
 class ExpectiminimaxAgent(Agent):
@@ -106,7 +107,8 @@ class ExpectiminimaxAgent(Agent):
                 v = sum(values) / len(values)
             total += prob * v
 
-        self.table[key] = total
+        if len(self.table) < TABLE_LIMIT:
+            self.table[key] = total
         return total
 
     def _end_states(self, state, tokens) -> set:

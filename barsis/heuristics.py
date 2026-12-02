@@ -61,6 +61,8 @@ def hit_risk(state: GameState, player: int, index: int) -> float:
     if BENJ_ENTRY in targets and BASE in theirs:  # we sit on their Benj entry
         miss *= 1.0 - BENJ_ENTRY_PROB
     for j in theirs:
+        if j in (BASE, KITCHEN):
+            continue  # base pieces only threaten by entering (handled above)
         for t in targets:
             if 0 < t - j <= MAX_REACH:
                 miss *= 1.0 - HIT_PROB.get(t - j, 0.0)
